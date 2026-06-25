@@ -106,6 +106,3 @@ Distributed under the MIT License. See LICENSE for more details.
 
 ***
 
-### 💡 Tips for Making it Pop:
-1. **Create a `LICENSE` file:** GitHub loves projects with open-source licenses. Add a file named `LICENSE` in your project root with standard MIT license text.
-2. **Add Screenshots:** Once you push this code to your repository `on-job-training-Tracking
