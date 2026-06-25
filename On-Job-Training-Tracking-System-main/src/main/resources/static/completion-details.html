@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OJT Completion Details</title>
+
+    <style>
+        :root {
+            --bg-card: #ffffff;
+            --radius: 12px;
+            --shadow: 0 8px 20px rgba(0,0,0,0.08);
+            --border: #e0e0e0;
+            --primary: #4f46e5;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            width: 420px;
+        }
+
+        h3 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #4338ca;
+        }
+
+        button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            background:#6b7280;
+        }
+
+        .back-btn:hover {
+            background:#4b5563;
+        }
+
+
+        .required { color: red; font-weight: bold; margin-left: 4px; }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h3>OJT Completion Details</h3>
+
+    <label>Company Overview:<span class="required">*</span></label>
+    <textarea id="companyOverview" required></textarea>
+
+    <label>Project Description:<span class="required">*</span></label>
+    <textarea id="projectDescription" required></textarea>
+
+    <label>End Date:<span class="required">*</span></label>
+    <input type="date" id="endDate" required>
+
+    <label>OJT Responsibilities:<span class="required">*</span></label>
+    <textarea id="ojtResponsibilities" required></textarea>
+
+    <label>Learn & Challenges:<span class="required">*</span></label>
+    <textarea id="learnChallenges" required></textarea>
+
+    <button id="completionBtn">Save Completion Details</button>
+    <button class="back-btn" onclick="goToDashboard()">Back to Dashboard</button>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const studentId = localStorage.getItem("studentId");
+
+        if (!studentId) {
+            alert("Session expired. Please login again.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        const companyOverview = document.getElementById("companyOverview");
+        const projectDescription = document.getElementById("projectDescription");
+        const endDate = document.getElementById("endDate");
+        const ojtResponsibilities = document.getElementById("ojtResponsibilities");
+        const learnChallenges = document.getElementById("learnChallenges");
+        const completionBtn = document.getElementById("completionBtn");
+
+        completionBtn.addEventListener("click", function () {
+
+            if (!companyOverview.value.trim() ||
+                !projectDescription.value.trim() ||
+                !endDate.value ||
+                !ojtResponsibilities.value.trim() ||
+                !learnChallenges.value.trim()) {
+
+                alert("⚠️ Please fill ALL completion details");
+                return;
+            }
+
+            fetch("http://localhost:8080/student/completion-details", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    studentId: studentId,
+                    companyOverview: companyOverview.value.trim(),
+                    projectDescription: projectDescription.value.trim(),
+                    endDate: endDate.value,
+                    ojtResponsibilities: ojtResponsibilities.value.trim(),
+                    learnChallenges: learnChallenges.value.trim()
+                })
+            })
+            .then(response => response.text())
+            .then(message => {
+                alert(message);
+
+                // Disable fields after saving
+                companyOverview.disabled = true;
+                projectDescription.disabled = true;
+                endDate.disabled = true;
+                ojtResponsibilities.disabled = true;
+                learnChallenges.disabled = true;
+                completionBtn.disabled = true;
+                completionBtn.innerText = "Completion Details Saved";
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Something went wrong while saving.");
+            });
+
+        });
+
+    });
+
+    function goToDashboard() {
+        window.location.href = "student-dashboard.html";
+    }
+</script>
+
+</body>
+</html>

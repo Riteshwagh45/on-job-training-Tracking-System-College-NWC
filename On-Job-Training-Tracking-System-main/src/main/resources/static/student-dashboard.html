@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+    <style>
+
+        :root{
+        --primary:#4361ee;
+        --success:#2ec4b6;
+        --warning:#ff9f1c;
+        --danger:#e71d36;
+        --text-main:#2b2d42;
+        --text-muted:#8d99ae;
+        --bg-body:#f8f9fa;
+        --bg-card:#ffffff;
+        --border:#edf2f4;
+        --radius:8px;
+        --shadow:0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        body{
+        font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+        background:var(--bg-body);
+        color:var(--text-main);
+        margin:0;
+        line-height:1.6;
+        }
+
+        .navbar{
+        background:var(--bg-card);
+        padding:1rem 2rem;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        border-bottom:2px solid var(--border);
+        position:sticky;
+        top:0;
+        z-index:100;
+        }
+
+        .container{
+        max-width:1100px;
+        margin:2rem auto;
+        padding:0 20px;
+        }
+
+        .box{
+        background:var(--bg-card);
+        border-radius:var(--radius);
+        padding:25px;
+        margin-bottom:20px;
+        box-shadow:var(--shadow);
+        border:1px solid var(--border);
+        }
+
+        h2,h3{
+        margin-top:0;
+        color:var(--primary);
+        }
+
+        h3{
+        font-size:1.25rem;
+        border-bottom:2px solid var(--border);
+        padding-bottom:10px;
+        margin-bottom:20px;
+        }
+
+        label{
+        display:block;
+        font-weight:600;
+        margin-bottom:5px;
+        font-size:0.9rem;
+        }
+
+        input,textarea{
+        width:100%;
+        padding:10px;
+        margin-bottom:15px;
+        border:1px solid var(--border);
+        border-radius:4px;
+        box-sizing:border-box;
+        font-size:0.95rem;
+        }
+
+        textarea{
+        height:80px;
+        resize:vertical;
+        }
+
+        button{
+        padding:12px 20px;
+        cursor:pointer;
+        border:none;
+        border-radius:var(--radius);
+        font-weight:600;
+        transition:all .3s ease;
+        width:100%;
+        margin-bottom:10px;
+        }
+
+        .logout-btn{
+        width:auto;
+        background:var(--danger);
+        color:white;
+        padding:8px 15px;
+        }
+
+        button:hover{
+        opacity:.9;
+        transform:translateY(-1px);
+        }
+
+        button:disabled{
+        background:#ccc;
+        cursor:not-allowed;
+        }
+
+        progress{
+        width:100%;
+        height:20px;
+        appearance:none;
+        margin:10px 0;
+        }
+
+        progress::-webkit-progress-bar{
+        background-color:var(--border);
+        border-radius:10px;
+        }
+
+        progress::-webkit-progress-value{
+        background-color:var(--success);
+        border-radius:10px;
+        }
+
+        .required{
+        color:var(--danger);
+        font-weight:bold;
+        margin-left:4px;
+        }
+
+        .info-text{
+        font-size:0.95rem;
+        color:var(--text-main);
+        line-height:1.8;
+        }
+
+        .top-row{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:2rem;
+        margin-bottom:2rem;
+        }
+
+        @media(max-width:850px){
+        .top-row{
+        grid-template-columns:1fr;
+        }
+        }
+
+        /* MODERN BUTTONS */
+
+        .action-grid{
+        display:flex;
+        flex-direction:column;
+        gap:12px;
+        }
+
+        .dashboard-btn{
+        display:flex;
+        align-items:center;
+        gap:15px;
+        padding:15px;
+        border-radius:10px;
+        border:1px solid var(--border);
+        background:#fafbff;
+        cursor:pointer;
+        transition:all .25s ease;
+        text-align:left;
+        }
+
+        .dashboard-btn:hover{
+        transform:translateY(-2px);
+        box-shadow:0 8px 18px rgba(0,0,0,0.08);
+        background:white;
+        }
+
+        .dashboard-btn .icon{
+        font-size:26px;
+        color:var(--primary);
+        }
+
+        .dashboard-btn.warning .icon{
+        color:#ff9f1c;
+        }
+
+        .dashboard-btn.success .icon{
+        color:#2ec4b6;
+        }
+
+        .dashboard-btn.complete .icon{
+        color:#2ec4b6;
+        }
+
+        .dashboard-btn b{
+        font-size:14px;
+        }
+
+        .dashboard-btn p{
+        margin:3px 0 0 0;
+        font-size:12px;
+        color:var(--text-muted);
+        }
+
+        #submitBtn{
+        background:var(--primary);
+        color:white;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2 style="margin:0">OJT Student Portal</h2>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+    <div class="top-row">
+
+        <div class="box">
+            <h3>Student Profile</h3>
+
+            <div id="info" class="info-text"></div>
+
+            <hr style="border:0;border-top:1px solid var(--border);margin:15px 0;">
+
+            <h4>Overall Completion Progress</h4>
+
+            <progress id="progressBar" value="0" max="120"></progress>
+
+            <p id="progressText" style="text-align:center;font-weight:bold;margin-top:0;"></p>
+
+        </div>
+
+        <div class="box">
+
+            <h3>On-Job-Training Details</h3>
+
+            <div class="action-grid">
+
+                <button id="pdfBtn" class="dashboard-btn" onclick="downloadPDF()">
+                    <span class="material-symbols-outlined icon">picture_as_pdf</span>
+                    <div>
+                        <b>Download OJT Report</b>
+                        <p>Generate your full training report</p>
+                    </div>
+                </button>
+
+                <button id="feedbackBtn" class="dashboard-btn warning" onclick="handleFeedbackDownload()">
+                    <span class="material-symbols-outlined icon">rate_review</span>
+                    <div>
+                        <b>Download Feedback Form</b>
+                        <p>Required for final submission</p>
+                    </div>
+                </button>
+
+                <button class="dashboard-btn" onclick="viewDetailsPage()">
+                    <span class="material-symbols-outlined icon">event_note</span>
+                    <div>
+                        <b>Attendance Logs</b>
+                        <p>View daily attendance records</p>
+                    </div>
+                </button>
+
+                <button class="dashboard-btn success" onclick="viewCompanyDetails()">
+                    <span class="material-symbols-outlined icon">business</span>
+                    <div>
+                        <b>Company Details</b>
+                        <p>View internship company information</p>
+                    </div>
+                </button>
+
+                <button class="dashboard-btn complete" onclick="viewCompletionDetails()">
+                    <span class="material-symbols-outlined icon">task_alt</span>
+                    <div>
+                        <b>Completion Details</b>
+                        <p>Track OJT completion status</p>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="box">
+
+        <h3>Daily Attendance Entry</h3>
+
+        <label>Date:<span class="required">*</span></label>
+        <input type="date" id="date" required>
+
+        <div style="display:flex;gap:10px;">
+
+            <div style="flex:1">
+                <label>Sign In:<span class="required">*</span></label>
+                <input type="time" id="signIn" required>
+            </div>
+
+            <div style="flex:1">
+                <label>Sign Out:<span class="required">*</span></label>
+                <input type="time" id="signOut" required>
+            </div>
+
+        </div>
+
+        <label>Title of Work:<span class="required">*</span></label>
+        <input id="titleOfWork" required>
+
+        <label>Skills & Tools Used:<span class="required">*</span></label>
+        <input id="skillsTools" required>
+
+        <label>Challenges Faced:</label>
+        <textarea id="challenges"></textarea>
+
+        <label>Description of Work:<span class="required">*</span></label>
+        <textarea id="workAllotted" required></textarea>
+
+        <label>Remark:<span class="required">*</span></label>
+        <input id="remark" required>
+
+        <button id="submitBtn" onclick="addAttendance()">Submit Attendance</button>
+
+    </div>
+
+</div>
+
+<script>
+
+    let completedHours = 0;
+    const TOTAL_HOURS = 120;
+    const studentId = localStorage.getItem("studentId");
+
+    if (!studentId) {
+    alert("Session expired");
+    window.location.href = "login.html";
+    }
+
+    (function () {
+    const d = document.getElementById("date");
+    const today = new Date();
+    const twoBack = new Date();
+    twoBack.setDate(today.getDate() - 2);
+    const f = x => x.toISOString().split("T")[0];
+    d.max = f(today);
+    d.min = f(twoBack);
+    })();
+
+    function loadDashboard() {
+    fetch("http://localhost:8080/student/dashboard/" + studentId)
+    .then(r => r.json())
+    .then(d => {
+
+    const c = Math.min(d.completedHours, 120);
+    completedHours = c;
+
+    feedbackBtn.disabled = false;
+
+    const p = Math.round((c / 120) * 100);
+
+    info.innerHTML = `
+    <b>Student ID:</b> ${d.studentId}<br>
+    <b>Name:</b> ${d.name}<br>
+    <b>Course:</b> ${d.course}<br>
+    <b>Teacher:</b> ${d.teacherName || "-"}<br>
+    <b>Completed Hours:</b> ${c}<br>
+    <b>Remaining:</b> ${120 - c}
+    `;
+
+    progressBar.value = c;
+    progressText.innerText = `${c} / 120 Hours (${p}%)`;
+
+    });
+    }
+
+    function handleFeedbackDownload() {
+
+    if (completedHours < TOTAL_HOURS) {
+
+    alert("You will be able to download this feedback form after completing 120 hours.\n\nThis PDF will be attached to your OJT report.");
+
+    return;
+
+    }
+
+    window.location.href = "http://localhost:8080/feedback/form/" + studentId;
+
+    }
+
+    function viewDetailsPage() {
+    window.location.href = "student-view.html?studentId=" + studentId + "&from=student";
+    }
+
+    function viewCompanyDetails() {
+    window.location.href = "company-details.html";
+    }
+
+    function viewCompletionDetails() {
+    window.location.href = "completion-details.html";
+    }
+
+    function addAttendance() {
+
+    if (!date.value || !signIn.value || !signOut.value || !titleOfWork.value || !skillsTools.value || !workAllotted.value || !remark.value) {
+
+    alert("⚠️ Please fill ALL attendance fields");
+    return;
+
+    }
+
+    fetch("http://localhost:8080/attendance/add", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+    studentId,
+    date: date.value,
+    signIn: signIn.value,
+    signOut: signOut.value,
+    titleOfWork: titleOfWork.value,
+    skillsTools: skillsTools.value,
+    challenges: challenges.value,
+    workAllotted: workAllotted.value,
+    remark: remark.value
+    })
+    }).then(r => r.text()).then(msg => {
+    alert(msg);
+    loadDashboard();
+    });
+
+    }
+
+    function downloadPDF() {
+
+    if (completedHours < TOTAL_HOURS) {
+    alert("You can download the OJT report only after completing 120 hours.");
+    return;
+    }
+
+    window.open("http://localhost:8080/student/diary/" + studentId);
+
+    }
+
+    function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+    }
+
+    loadDashboard();
+
+</script>
+
+</body>
+</html>

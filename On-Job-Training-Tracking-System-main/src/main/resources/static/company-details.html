@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>OJT Company Details</title>
+    <style>
+        :root {
+            --bg-card: #ffffff;
+            --radius: 12px;
+            --shadow: 0 8px 20px rgba(0,0,0,0.08);
+            --border: #e0e0e0;
+            --primary: #4f46e5;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            width: 400px;
+        }
+
+        h3 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background-color: #9ca3af;
+        }
+
+        .required { color: red; font-weight: bold; margin-left: 4px; }
+    </style>
+</head>
+
+<body>
+<div class="box">
+    <h3>OJT Company Details (One Time)</h3>
+
+    <label>Company Name:<span class="required">*</span></label>
+    <input id="companyName" required>
+
+    <label>Mentor Name:<span class="required">*</span></label>
+    <input id="mentorName" required>
+
+    <label>Mentor Email:<span class="required">*</span></label>
+    <input id="mentorEmail" required>
+
+    <label>Designation:<span class="required">*</span></label>
+    <input id="designation" required>
+
+    <label>Project Name:<span class="required">*</span></label>
+    <input id="projectName" required>
+
+    <label>Join Date:<span class="required">*</span></label>
+    <input type="date" id="joinDate" required>
+
+    <button id="ojtBtn" onclick="saveOjtDetails()">Save OJT Details</button>
+
+    <button onclick="goToDashboard()" style="background:#6b7280;">
+        Back to Dashboard
+    </button>
+</div>
+
+<script>
+
+    // ✅ Get studentId properly
+    const studentId = localStorage.getItem("studentId");
+
+    if (!studentId) {
+        alert("Session expired. Please login again.");
+        window.location.href = "login.html";
+    }
+
+    function goToDashboard() {
+        window.location.href = "student-dashboard.html";
+    }
+
+    function saveOjtDetails() {
+
+        if (!companyName.value || !mentorName.value || !mentorEmail.value ||
+            !designation.value || !projectName.value || !joinDate.value) {
+            alert("Please fill ALL OJT details");
+            return;
+        }
+
+        fetch("http://localhost:8080/student/ojt-details", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                studentId: studentId,
+                companyName: companyName.value,
+                mentorName: mentorName.value,
+                mentorEmail: mentorEmail.value,
+                designation: designation.value,
+                projectName: projectName.value,
+                joinDate: joinDate.value
+            })
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+
+            // Disable after saving
+            document.querySelectorAll("input").forEach(i => i.disabled = true);
+            ojtBtn.disabled = true;
+            ojtBtn.innerText = "OJT Details Saved";
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Error saving details");
+        });
+    }
+
+</script>
+</body>
+</html>

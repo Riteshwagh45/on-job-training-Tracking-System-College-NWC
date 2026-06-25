@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Details</title>
+
+  <style>
+    :root {
+      --primary: #007bff;
+      --secondary: #6c757d;
+      --success: #28a745;
+      --dark: #343a40;
+      --bg: #f4f7f6;
+      --white: #ffffff;
+      --border: #dee2e6;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      color: var(--dark);
+      border-bottom: 3px solid var(--primary);
+      display: inline-block;
+      padding-bottom: 5px;
+      margin-bottom: 25px;
+    }
+
+    /* --- BUTTONS --- */
+    .back-btn {
+      padding: 10px 20px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.3s;
+    }
+
+    .back-btn:hover {
+      background: #0056b3;
+    }
+
+    /* --- CONTENT BOXES --- */
+    .box {
+      background: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .box h3 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+
+    /* --- DATA GRID DISPLAY --- */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .info-item b {
+      color: var(--secondary);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .info-item span {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    /* --- TABLE STYLING --- */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 5px;
+      background: var(--white);
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8f9fa;
+      color: var(--dark);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    tr:hover {
+      background-color: #fcfcfc;
+    }
+
+    .hours-badge {
+      background: var(--success);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    /* --- COMPLETION TEXTAREA LOOK --- */
+    .detail-text {
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--primary);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Student Details</h2>
+
+  <button class="back-btn" onclick="goBack()">
+    ← Back to Dashboard
+  </button>
+
+  <div class="box">
+    <h3>Personal Information</h3>
+    <div id="studentInfo" class="info-grid">
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>OJT Placement Details</h3>
+    <div id="ojtDetails" class="info-grid">
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>Attendance Records</h3>
+    <div class="table-responsive">
+      <table>
+        <thead>
+        <tr>
+          <th>Date</th>
+          <th>Sign In</th>
+          <th>Sign Out</th>
+          <th>Hours</th>
+          <th>Title</th>
+          <th>Skills & Tools</th>
+          <th>Challenges</th>
+          <th>Description</th>
+          <th>Remark</th>
+        </tr>
+        </thead>
+        <tbody id="attendanceTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>OJT Completion</h3>
+    <div id="completionDetails">
+    </div>
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const studentId = params.get("studentId");
+  const from = params.get("from");
+
+  function goBack() {
+    if (from === "teacher") {
+      window.location.href = "teacher-dashboard.html";
+    } else {
+      window.location.href = "student-dashboard.html";
+    }
+  }
+
+  fetch("http://localhost:8080/student/full-details/" + studentId)
+    .then(res => res.json())
+    .then(data => {
+      const s = data.student;
+
+      // Professional Grid for Student Info
+      document.getElementById("studentInfo").innerHTML = `
+        <div class="info-item"><b>Student ID</b><span>${s.studentId}</span></div>
+        <div class="info-item"><b>Full Name</b><span>${s.name}</span></div>
+        <div class="info-item"><b>Course</b><span>${s.course}</span></div>
+        <div class="info-item"><b>Assigned Teacher</b><span>${s.teacherName || "-"}</span></div>
+        <div class="info-item"><b>Progress</b><span class="hours-badge">${s.completedHours} / 120 Hours</span></div>
+      `;
+
+      // Professional Grid for OJT Info
+      document.getElementById("ojtDetails").innerHTML = `
+        <div class="info-item"><b>Company</b><span>${s.companyName || "-"}</span></div>
+        <div class="info-item"><b>Mentor</b><span>${s.mentorName || "-"}</span></div>
+        <div class="info-item"><b>Mentor Email</b><span>${s.mentorEmail || "-"}</span></div>
+        <div class="info-item"><b>Designation</b><span>${s.designation || "-"}</span></div>
+        <div class="info-item"><b>Project Name</b><span>${s.projectName || "-"}</span></div>
+        <div class="info-item"><b>Join Date</b><span>${s.joinDate || "-"}</span></div>
+      `;
+
+      let rows = "";
+      data.attendance.forEach(a => {
+        rows += `
+          <tr>
+            <td>${a.date}</td>
+            <td>${a.signIn}</td>
+            <td>${a.signOut}</td>
+            <td><b style="color:var(--success)">${a.hours}h</b></td>
+            <td>${a.titleOfWork || "-"}</td>
+            <td>${a.skillsTools || "-"}</td>
+            <td><small>${a.challenges || "-"}</small></td>
+            <td>${a.workAllotted || "-"}</td>
+            <td><i>${a.remark || "-"}</i></td>
+          </tr>
+        `;
+      });
+      document.getElementById("attendanceTable").innerHTML = rows;
+
+      // Detailed blocks for Completion
+      document.getElementById("completionDetails").innerHTML = `
+        <div class="detail-text"><b>Company Overview:</b><br>${s.companyOverview || "-"}</div>
+        <div class="detail-text"><b>Project Description:</b><br>${s.projectDescription || "-"}</div>
+        <div class="detail-text"><b>OJT Responsibilities:</b><br>${s.ojtResponsibilities || "-"}</div>
+        <div class="detail-text"><b>Learnings & Challenges:</b><br>${s.learnChallenges || "-"}</div>
+        <div class="info-item" style="margin-top:15px"><b>Completion Date:</b> <span>${s.endDate || "-"}</span></div>
+      `;
+    });
+</script>
+
+</body>
+</html>
